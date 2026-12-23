@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from "jwt-decode";
 import { useDispatch } from 'react-redux';
@@ -7,6 +7,8 @@ import { LogIn } from 'lucide-react';
 
 const LoginScreen = () => {
   const dispatch = useDispatch();
+  const [error, setError] = useState('');
+  const hasGoogle = Boolean(process.env.REACT_APP_GOOGLE_CLIENT_ID);
 
   const handleSuccess = (credentialResponse) => {
     // credentialResponse.credential is the JWT Token
@@ -20,7 +22,7 @@ const LoginScreen = () => {
   };
 
   const handleError = () => {
-    console.error('Login Failed');
+    setError('Google login failed. Try again or continue as guest.');
   };
 
   return (
@@ -40,18 +42,32 @@ const LoginScreen = () => {
         <LogIn size={48} color="var(--color-primary)" style={{ marginBottom: '1rem' }} />
         <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>FAST Campus Voice</h1>
         <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>
-          Please log in with your Google account to participate in the polls.
+          {hasGoogle
+            ? 'Log in with Google or continue as a guest to participate in the polls.'
+            : 'Continue as a guest to participate in the polls.'}
         </p>
-        
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <GoogleLogin
-            onSuccess={handleSuccess}
-            onError={handleError}
-            useOneTap
-            shape="pill"
-            theme="filled_black"
-          />
-        </div>
+
+        {hasGoogle && (
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <GoogleLogin
+              onSuccess={handleSuccess}
+              onError={handleError}
+              useOneTap
+              shape="pill"
+              theme="filled_black"
+            />
+          </div>
+        )}
+
+        {error && <p role="alert" className="form-error">{error}</p>}
+
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => dispatch(loginSuccess({ name: 'Guest' }))}
+        >
+          Continue as guest
+        </button>
       </div>
     </div>
   );

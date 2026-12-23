@@ -1,6 +1,6 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Campus Voice",
+  "name": "Campus Voice: create and vote on polls",
   "icons": [
     {
       "src": "favicon.ico",

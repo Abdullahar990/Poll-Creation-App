@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../authSlice';
-import { LogOut } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 
 const Navbar = () => {
   const user = useSelector(state => state.auth.user);
@@ -12,6 +12,8 @@ const Navbar = () => {
       display: 'flex', 
       justifyContent: 'space-between', 
       alignItems: 'center', 
+      flexWrap: 'wrap',
+      gap: '1rem',
       marginBottom: '3rem',
       paddingBottom: '1rem',
       borderBottom: '1px solid var(--color-border)'
@@ -24,14 +26,18 @@ const Navbar = () => {
       </div>
       
       {user && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', background: 'rgba(255,255,255,0.05)', padding: '0.4rem 1rem', borderRadius: '50px' }}>
-            <img 
-              src={user.picture} 
-              alt="Profile" 
-              style={{ width: '30px', height: '30px', borderRadius: '50%' }}
-              referrerPolicy="no-referrer"
-            />
+            {user.picture ? (
+              <img
+                src={user.picture}
+                alt="Profile"
+                style={{ width: '30px', height: '30px', borderRadius: '50%' }}
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <User size={20} aria-hidden="true" />
+            )}
             <span style={{ fontWeight: '500', fontSize: '0.9rem' }}>{user.name}</span>
           </div>
           
@@ -52,7 +58,7 @@ const Navbar = () => {
             }}
             onMouseOver={(e) => {
               e.currentTarget.style.background = 'var(--color-danger)';
-              e.currentTarget.style.color = '#fff';
+              e.currentTarget.style.color = 'var(--color-bg)';
             }}
             onMouseOut={(e) => {
               e.currentTarget.style.background = 'transparent';

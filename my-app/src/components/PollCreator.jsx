@@ -8,6 +8,8 @@ const PollCreator = () => {
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState(['', '', '', '']);
 
+  const [error, setError] = useState('');
+
   const handleOptionChange = (index, value) => {
     const newOptions = [...options];
     newOptions[index] = value;
@@ -18,18 +20,25 @@ const PollCreator = () => {
     e.preventDefault();
     
     // Validation
-    if (!question.trim()) {
-      alert("Please enter a question.");
+    const trimmedQuestion = question.trim();
+    const trimmedOptions = options.map(opt => opt.trim());
+    if (!trimmedQuestion) {
+      setError('Please enter a question.');
       return;
     }
-    if (options.some(opt => !opt.trim())) {
-      alert("Please fill in all 4 options.");
+    if (trimmedOptions.some(opt => !opt)) {
+      setError('Please fill in all 4 options.');
       return;
     }
+    if (new Set(trimmedOptions.map(opt => opt.toLowerCase())).size < trimmedOptions.length) {
+      setError('Options must all be different.');
+      return;
+    }
+    setError('');
 
     dispatch(createPoll({
-      question,
-      options,
+      question: trimmedQuestion,
+      options: trimmedOptions,
       category: 'General'
     }));
 
@@ -43,8 +52,10 @@ const PollCreator = () => {
       <h2>Create New Poll</h2>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label className="form-label">Poll Question</label>
+          <label className="form-label" htmlFor="poll-question">Poll Question</label>
           <input
+            id="poll-question"
+            maxLength={140}
             type="text"
             className="form-input"
             value={question}
@@ -54,11 +65,13 @@ const PollCreator = () => {
         </div>
         
         <div className="form-group">
-          <label className="form-label">Options (Must provide exactly 4)</label>
-          <div style={{ display: 'grid', gap: '10px' }}>
+          <div className="form-label" id="options-label">Options (Must provide exactly 4)</div>
+          <div role="group" aria-labelledby="options-label" style={{ display: 'grid', gap: '10px' }}>
             {options.map((opt, index) => (
               <input
                 key={index}
+                aria-label={`Option ${index + 1}`}
+                maxLength={60}
                 type="text"
                 className="form-input"
                 value={opt}
@@ -68,6 +81,8 @@ const PollCreator = () => {
             ))}
           </div>
         </div>
+
+        {error && <p role="alert" className="form-error">{error}</p>}
 
         <button type="submit" className="btn btn-primary">
           <PlusCircle size={20} /> Deploy Poll

@@ -1,5 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+const POLL_MS = 5 * 60 * 1000;
+
 const initialState = {
   polls: [
     {
@@ -15,6 +17,7 @@ const initialState = {
       status: 'active',
       category: 'Academic',
       createdAt: Date.now() - 100000,
+      endsAt: Date.now() + POLL_MS,
     },
     {
       id: 2,
@@ -49,18 +52,20 @@ const pollSlice836 = createSlice({
         totalVotes: 0,
         status: 'active',
         category: action.payload.category || 'General',
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        endsAt: Date.now() + POLL_MS
       };
       state.polls.push(newPoll);
     },
     votePoll: (state, action) => {
       const { pollId, optionId } = action.payload;
       const poll = state.polls.find(p => p.id === pollId);
-      if (poll && poll.status === 'active') {
+      if (poll && poll.status === 'active' && !poll.votedOptionId && Date.now() < poll.endsAt) {
         const option = poll.options.find(o => o.id === optionId);
         if (option) {
           option.votes += 1;
           poll.totalVotes += 1;
+          poll.votedOptionId = optionId;
         }
       }
     },
