@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import pollReducer from './pollSlice836';
+import pollReducer, { POLL_MS } from './pollSlice836';
 import authReducer from './authSlice';
 
 const STORAGE_KEY = 'campus-voice-polls';
@@ -12,13 +12,21 @@ const isPoll = (p) =>
   Number.isFinite(p.totalVotes) &&
   (p.status === 'closed' || (p.status === 'active' && Number.isFinite(p.endsAt))) &&
   Array.isArray(p.options) &&
-  p.options.every(o => typeof o?.id === 'string' && typeof o.label === 'string' && Number.isFinite(o.votes));
+  p.options.every(o => typeof o?.id === 'string' && typeof o.label === 'string' && o.votes >= 0) &&
+  p.options.reduce((sum, o) => sum + o.votes, 0) === p.totalVotes;
 
 // undefined means "use the seed polls": nothing stored, unreadable or malformed.
 function loadPolls() {
   try {
     const polls = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(polls) && polls.every(isPoll)) return { polls };
+    if (Array.isArray(polls) && polls.every(isPoll)) {
+      // Restart the sample poll until the visitor votes, so a later visit still has one open.
+      const [sample] = pollReducer(undefined, { type: 'init' }).polls;
+      return {
+        polls: polls.map(p => p.id === sample.id && p.question === sample.question && !p.votedOptionId
+          ? { ...p, status: 'active', endsAt: Date.now() + POLL_MS } : p)
+      };
+    }
   } catch {}
   return undefined;
 }

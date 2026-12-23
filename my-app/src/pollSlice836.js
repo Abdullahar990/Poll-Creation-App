@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const POLL_MS = 5 * 60 * 1000;
+export const POLL_MS = 5 * 60 * 1000;
 
 const initialState = {
   polls: [

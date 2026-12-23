@@ -106,10 +106,24 @@ test('the timer counts down to endsAt and does not restart on reload', () => {
   expect(within(section(/closed polls/i)).getByText('Timed')).toBeInTheDocument();
 });
 
-test('the seed poll keeps its end time across reloads', () => {
-  const first = makeStore().getState().polls_836.polls[0].endsAt;
-  expect(first).toBeGreaterThan(Date.now());
-  expect(JSON.parse(localStorage.getItem(KEY))[0].endsAt).toBe(first);
+test('the sample poll reopens on a later visit until the visitor votes', () => {
+  jest.useFakeTimers();
+  makeStore();
+  jest.advanceTimersByTime(10 * 60 * 1000);
+  const later = makeStore();
+  const sample = () => later.getState().polls_836.polls[0];
+  expect(sample().status).toBe('active');
+  expect(sample().endsAt).toBeGreaterThan(Date.now());
+
+  later.dispatch(votePoll({ pollId: 1, optionId: 'a' }));
+  const { endsAt } = sample();
+  jest.advanceTimersByTime(1000);
+  expect(makeStore().getState().polls_836.polls[0].endsAt).toBe(endsAt);
+});
+
+test('stored polls whose totals do not add up fall back to the samples', () => {
+  localStorage.setItem(KEY, JSON.stringify([{ ...poll(1, 'Broken', 50), totalVotes: 1 }]));
+  expect(makeStore().getState().polls_836.polls).toHaveLength(2);
 });
 
 test('creator rejects empty and duplicate options and trims input', () => {
