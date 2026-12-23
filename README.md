@@ -4,6 +4,8 @@ A student demo polling app (React and Redux Toolkit). Create a poll with four op
 
 Live: https://abdullah-polls.vercel.app
 
+![An active poll with vote percentages and a countdown](my-app/public/og.png)
+
 ## Run
 
 Needs Node 26.
