@@ -1,68 +1,67 @@
-import React from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
-import { votePoll } from '../pollSlice836';
+import { votePoll, POLL_MS } from '../pollSlice836';
 import usePollTimer from '../hooks/usePollTimer';
-import { Clock } from 'lucide-react';
+import { votesInWords } from '../results';
+import Option from './Option';
 
-const PollCard = ({ poll }) => {
+const clock = (seconds) =>
+  [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, '0')).join(':');
+
+const PollCard = ({ poll, hero, reveal, onRevealed }) => {
   const dispatch = useDispatch();
   const { timeLeft, isExpired } = usePollTimer(poll);
+  const title = useRef(null);
+  const Title = hero ? 'h2' : 'h3';
+  const voted = Boolean(poll.votedOptionId);
 
-  const handleVote = (optionId) => {
+  // A poll that was just created comes into view and takes focus.
+  useEffect(() => {
+    if (!reveal) return;
+    title.current.scrollIntoView?.({ block: 'center' });
+    title.current.focus({ preventScroll: true });
+    onRevealed();
+  }, [reveal, onRevealed]);
+
+  const vote = (optionId) => {
     dispatch(votePoll({ pollId: poll.id, optionId }));
-  };
-
-  const formatTime = (seconds) => {
-    if (seconds <= 0) return "00:00";
-    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-    const s = (seconds % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
+    // The buttons turn disabled, so focus would be lost.
+    title.current.focus({ preventScroll: true });
   };
 
   return (
-    <div className="poll-card glass-panel flip-animation">
-      <span className="poll-badge">{poll.category}</span>
-      <h3 className="poll-question">{poll.question}</h3>
-      
-      <div className="poll-options">
-        {poll.options.map(opt => {
-          const percentage = poll.totalVotes === 0 ? 0 : Math.round((opt.votes / poll.totalVotes) * 100);
-          
-          return (
-            <button
-              key={opt.id}
-              className={`vote-option ${poll.votedOptionId === opt.id ? 'voted' : ''}`}
-              onClick={() => handleVote(opt.id)}
-              disabled={Boolean(poll.votedOptionId) || isExpired}
-            >
-              {/* Progress Bar Background */}
-              <div 
-                className="vote-progress" 
-                style={{ width: `${percentage}%` }}
-              ></div>
-              
-              {/* Foreground Content */}
-              <div className="vote-content">
-                <span>{opt.label}{poll.votedOptionId === opt.id && <strong> ✓ Your vote</strong>}</span>
-                <span>{percentage}% ({opt.votes})</span>
-              </div>
-            </button>
-          );
-        })}
+    <article className={`poll${hero ? ' hero' : ''}`}>
+      {poll.category !== 'General' && <p className="poll-meta">{poll.category}</p>}
+      <Title ref={title} tabIndex={-1} className="poll-question">{poll.question}</Title>
+
+      <div className="options">
+        {poll.options.map((option) => (
+          <Option
+            key={option.id}
+            as="button"
+            type="button"
+            option={option}
+            total={poll.totalVotes}
+            mine={poll.votedOptionId === option.id}
+            results={voted || isExpired}
+            disabled={voted || isExpired}
+            onClick={() => vote(option.id)}
+          />
+        ))}
       </div>
 
-      <div className="poll-footer">
-        <span>Total Votes: {poll.totalVotes}</span>
-        <div className={`poll-timer ${isExpired ? 'expired' : ''}`}>
-          <Clock size={14} />
-          {isExpired ? (
-            <span>00:00 (Closed)</span>
-          ) : (
-            <span>Ends In: {formatTime(timeLeft)}</span>
-          )}
-        </div>
+      <div className="poll-foot">
+        <span>{votesInWords(poll.totalVotes)}</span>
+        <span role="status">{voted ? 'You voted' : ''}</span>
+        <span className="timer">
+          <svg className="ring" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="9" pathLength="1" strokeDasharray={`${Math.min(timeLeft / (POLL_MS / 1000), 1)} 1`} />
+          </svg>
+          <span>{isExpired ? 'Closed' : `${clock(timeLeft)} left`}</span>
+        </span>
       </div>
-    </div>
+    </article>
   );
 };
 

@@ -2,16 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="%PUBLIC_URL%/icon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f5f7" />
+    <script>
+      // Before first paint, so there is no flash. Follows the system until the switch is used.
+      (function () {
+        var m = matchMedia('(prefers-color-scheme: dark)'), root = document.documentElement;
+        function apply() {
+          var saved; try { saved = localStorage.getItem('theme'); } catch (e) {}
+          root.dataset.theme = saved === 'dark' || saved === 'light' ? saved : m.matches ? 'dark' : 'light';
+        }
+        apply(); m.addEventListener('change', apply); addEventListener('storage', apply);
+      })();
+    </script>
     <meta name="description" content="A student demo polling app: create a four-option poll, vote once and watch the results. Data stays in your browser." />
-    <meta property="og:title" content="Campus Voice: create and vote on polls" />
+    <meta property="og:title" content="Campus Polls: create and vote on polls" />
     <meta property="og:description" content="A student demo polling app: create a four-option poll, vote once and watch the results. Data stays in your browser." />
     <meta property="og:image" content="https://abdullah-polls.vercel.app/og.png" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <title>Campus Voice: create and vote on polls</title>
+    <title>Campus Polls: create and vote on polls</title>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

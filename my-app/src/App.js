@@ -1,38 +1,89 @@
-import React from 'react';
-import { useSelector } from 'react-redux';
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import StatisticsDashboard from './components/StatisticsDashboard';
+import { ArrowUpDown, Plus } from 'lucide-react';
+import { sortPolls } from './pollSlice836';
+import { initRefraction } from './kit/glass';
+import TopBar from './components/TopBar';
+import PollCard from './components/PollCard';
+import ClosedPolls from './components/ClosedPolls';
 import PollCreator from './components/PollCreator';
-import PollList from './components/PollList';
-import LoginScreen from './components/LoginScreen';
-import Navbar from './components/Navbar';
-import './index.css';
 
 function App() {
-  const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
+  const dispatch = useDispatch();
+  const polls = useSelector((state) => state.polls_836.polls);
+  const [view, setView] = useState('open');
+  const [creating, setCreating] = useState(false);
+  const [created, setCreated] = useState(null);
+  const revealed = useCallback(() => setCreated(null), []);
+  const open = polls.filter((p) => p.status === 'active');
+  const closed = polls.filter((p) => p.status === 'closed');
+  const [hero, ...rest] = open;
+  const card = (poll, isHero) => (
+    <PollCard key={poll.id} poll={poll} hero={isHero} reveal={poll.id === created} onRevealed={revealed} />
+  );
+
+  useEffect(() => initRefraction(), []);
 
   const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
   const content = (
-    <div className="app-container">
-      {isAuthenticated ? (
-        <>
-          <Navbar />
-          <StatisticsDashboard />
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <PollCreator />
+    <>
+      <TopBar onCreate={() => setCreating(true)} />
+      <main className="page">
+        <h1 className="sr-only">Campus Polls</h1>
+        <div className="filter">
+          <div className="segmented glass" role="group" aria-label="Show">
+            <span className="thumb" data-view={view} aria-hidden="true" />
+            {[['open', 'Open', open.length], ['closed', 'Closed', closed.length]].map(([key, label, count]) => (
+              <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>
+                {label} <span className="count">{count}</span>
+              </button>
+            ))}
           </div>
-          <PollList status="active" title="Active Polls ⚡" />
-          <PollList status="closed" title="Closed Polls 🏁" />
-        </>
-      ) : (
-        <LoginScreen />
-      )}
+          <button type="button" className="btn btn-plain" onClick={() => dispatch(sortPolls())}>
+            <ArrowUpDown className="icon" aria-hidden="true" />
+            <span>Sort<span className="sort-more"> by popularity</span></span>
+          </button>
+        </div>
+
+        {/* Both stay mounted: each open card runs the timer that closes its poll. */}
+        <section className="poll-section" hidden={view !== 'open'}>
+          {!hero && (
+            <div className="empty">
+              <p>No open polls right now.</p>
+              <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>Create a poll</button>
+            </div>
+          )}
+          {hero && card(hero, true)}
+          {rest.length > 0 && (
+            <>
+              <h2 className="more">More open polls</h2>
+              <div className="grid">{rest.map((poll) => card(poll))}</div>
+            </>
+          )}
+        </section>
+        <section className="poll-section" hidden={view !== 'closed'}>
+          <h2 className="sr-only">Closed polls</h2>
+          <ClosedPolls polls={closed} />
+        </section>
+      </main>
       <footer className="app-footer">
-        Student demo. Polls and votes are stored only in this browser.{' '}
-        <a href="https://github.com/Abdullahar990/Poll-Creation-App">Source on GitHub</a>
+        <p>
+          Student demo. Polls and votes are stored only in this browser.{' '}
+          <a href="https://github.com/Abdullahar990/Poll-Creation-App">Source on GitHub</a>
+        </p>
       </footer>
-    </div>
+      <button type="button" className="btn btn-primary fab" aria-haspopup="dialog" onClick={() => setCreating(true)}>
+        <Plus className="icon" aria-hidden="true" />New poll
+      </button>
+      {creating && (
+        <PollCreator
+          onClose={() => setCreating(false)}
+          onCreated={(id) => { setCreating(false); setView('open'); setCreated(id); }}
+        />
+      )}
+    </>
   );
 
   return clientId ? <GoogleOAuthProvider clientId={clientId}>{content}</GoogleOAuthProvider> : content;
