@@ -6,7 +6,7 @@ const initialState = {
   polls: [
     {
       id: 1,
-      question: "Best programming language to learn in 2025?",
+      question: "Best programming language to learn first?",
       options: [
         { id: 'a', label: '⚡ JavaScript', votes: 12 },
         { id: 'b', label: '🐍 Python', votes: 18 },
