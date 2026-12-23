@@ -35,3 +35,11 @@ test('blocked storage: voting still works', async ({ page }) => {
   await page.getByRole('button', { name: /Java$/ }).first().click();
   await expect(page.getByText('44 votes')).toBeVisible();
 });
+
+test('a new sheet shows no error before a submit', async ({ page }) => {
+  await page.goto('/');
+  await newPoll(page).click();
+  await sheet(page).getByLabel('Poll Question').focus();
+  await sheet(page).getByLabel('Option 1').focus();
+  await expect(sheet(page).getByRole('alert')).toHaveCount(0);
+});

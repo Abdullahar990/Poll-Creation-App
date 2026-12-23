@@ -10,9 +10,10 @@ export default function Option({ as: Tag = 'div', option, total, mine, results, 
   return (
     <Tag className={`option${mine ? ' mine' : ''}${results ? ' results' : ''}`} {...props}>
       <span className="option-bar" style={{ width: `${share}%` }} aria-hidden="true" />
+      <span className="option-mark" aria-hidden="true">{mine && <Check className="icon" />}</span>
       <span className="option-label">
         {option.label}
-        {mine && <strong className="option-mine"><Check className="icon" aria-hidden="true" /> Your vote</strong>}
+        {mine && <strong className="option-mine">Your vote</strong>}
       </span>
       {results && (
         <span className="option-share">

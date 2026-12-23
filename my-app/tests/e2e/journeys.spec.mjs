@@ -68,3 +68,37 @@ test('dark appearance is remembered', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('options carry a circle until the vote, then only the chosen one', async ({ page }) => {
+  await seed(page, samples());
+  await page.goto('/');
+  const marks = hero(page).locator('.option-mark:visible');
+  await expect(marks).toHaveCount(4);
+  await hero(page).getByRole('button', { name: 'Lawn' }).click();
+  await expect(marks).toHaveCount(1);
+});
+
+test('the filter keeps its distance from the hero, with sort in the same row', async ({ page }) => {
+  await page.goto('/');
+  const filter = await page.getByRole('group', { name: 'Show' }).boundingBox();
+  const sort = await page.getByRole('button', { name: 'Sort by popularity' }).boundingBox();
+  const card = await hero(page).boundingBox();
+  expect(card.y - (filter.y + filter.height)).toBeGreaterThanOrEqual(16);
+  expect(Math.abs(sort.y + sort.height / 2 - (filter.y + filter.height / 2))).toBeLessThan(2);
+});
+
+test('on a phone, New poll shrinks to a round button while scrolled down', async ({ page, viewport }) => {
+  test.skip(viewport.width >= 700, 'phones only');
+  await seed(page, samples());
+  await page.goto('/');
+  const button = newPoll(page);
+  const full = await button.boundingBox();
+  expect(full.width).toBeGreaterThan(100);
+  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+  await expect.poll(async () => (await button.boundingBox()).width).toBe(56);
+  const small = await button.boundingBox();
+  expect(small.height).toBe(56);
+  expect([small.x + small.width, small.y]).toEqual([full.x + full.width, full.y]);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(async () => (await button.boundingBox()).width).toBeGreaterThan(100);
+});
