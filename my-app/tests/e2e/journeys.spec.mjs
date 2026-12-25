@@ -102,3 +102,18 @@ test('on a phone, New poll shrinks to a round button while scrolled down', async
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect.poll(async () => (await button.boundingBox()).width).toBeGreaterThan(100);
 });
+
+test('a selection that ends outside the sheet does not close it, a press outside does', async ({ page }) => {
+  await page.goto('/');
+  await newPoll(page).click();
+  const input = sheet(page).getByLabel('Poll Question');
+  await input.fill('Kept');
+  const field = await input.boundingBox();
+  await page.mouse.move(field.x + 40, field.y + field.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(3, 3, { steps: 6 }); // the corner is outside every sheet
+  await page.mouse.up();
+  await expect(input).toHaveValue('Kept');
+  await page.mouse.click(3, 3);
+  await expect(sheet(page)).toHaveCount(0);
+});
