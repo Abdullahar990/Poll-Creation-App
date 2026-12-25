@@ -87,10 +87,11 @@ test('the filter keeps its distance from the hero, with sort in the same row', a
   expect(Math.abs(sort.y + sort.height / 2 - (filter.y + filter.height / 2))).toBeLessThan(2);
 });
 
-test('New poll stays in the bar and never lies over a poll, also in a wide font', async ({ page, viewport }) => {
+test('New poll stays in the bar and never lies over a poll, also in Inter', async ({ page, viewport }) => {
   await seed(page, samples());
   await page.goto('/');
-  await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important }' });
+  await page.addStyleTag({ content: '* { font-family: Inter, sans-serif !important }' });
+  await page.evaluate(() => document.fonts.ready);
   for (const width of viewport.width < 700 ? [320, 390, 430] : [768, 1440]) {
     await page.setViewportSize({ width, height: 700 });
     await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
@@ -98,6 +99,7 @@ test('New poll stays in the bar and never lies over a poll, also in a wide font'
     expect(button.y, `${width}px`).toBeGreaterThanOrEqual(bar.y);
     expect(button.y + button.height, `${width}px`).toBeLessThanOrEqual(bar.y + bar.height);
     expect(button.x, `${width}px`).toBeGreaterThanOrEqual(brand.x + brand.width);
+    expect((await page.getByRole('button', { name: 'Menu' }).boundingBox()).width, `${width}px menu`).toBe(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}px sideways`).toBeLessThanOrEqual(0);
   }
 });

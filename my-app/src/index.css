@@ -6,8 +6,6 @@
 /* Inter, self-hosted: used where the system font is not Apple's. */
 @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(~@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2'); }
 
-/* The room for a scrollbar is always kept, so short and long views do not shift sideways. */
-html { scrollbar-gutter: stable; }
 body { margin: 0; font: 17px/1.5 var(--font); letter-spacing: -.011em; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -17,6 +15,7 @@ a { color: var(--ink); text-underline-offset: 3px; }
 
 .top-wrap { position: sticky; z-index: 20; top: calc(12px + env(safe-area-inset-top)); width: min(880px, calc(100% - 24px)); margin: 12px auto 0; }
 .top { display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: var(--pill); }
+.top .icon-btn, .top-create { flex: none; }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; padding-left: 12px; font-weight: 700; white-space: nowrap; }
 .top-wrap .menu { top: calc(100% + 10px); }
 .row.account { justify-content: flex-start; overflow-wrap: anywhere; }
@@ -115,7 +114,8 @@ button.option:enabled:active { border-color: var(--accent); box-shadow: inset 0 
 .sheet-head .icon-btn { flex: none; }
 /* The smallest phones: the name gives way to the button. */
 @media (max-width: 379px) {
-  .brand { min-width: 0; padding-left: 8px; font-size: .95rem; }
+  .top { gap: 2px; padding: 6px; }
+  .brand { min-width: 0; padding-left: 10px; font-size: .92rem; letter-spacing: -.02em; }
   .brand > .icon { display: none; }
   .top-create { padding: 0 14px 0 10px; gap: 4px; font-size: .95rem; }
 }
