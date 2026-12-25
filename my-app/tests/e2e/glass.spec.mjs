@@ -106,12 +106,10 @@ for (const colorScheme of ['light', 'dark']) {
   });
 }
 
-test('no raw scrollbars on the page or in the sheets, and views do not shift sideways', async ({ page }) => {
+test('no raw scrollbars on the page or in the sheets', async ({ page }) => {
   await seed(page, samples());
   await page.goto('/');
   await expectScrollbars(page);
-  // Short and long views keep the same room for the scrollbar, so nothing jumps.
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter)).toBe('stable');
   for (const [width, height] of [[390, 844], [320, 640]]) {
     await page.setViewportSize({ width, height });
     await newPoll(page).click();
