@@ -87,20 +87,19 @@ test('the filter keeps its distance from the hero, with sort in the same row', a
   expect(Math.abs(sort.y + sort.height / 2 - (filter.y + filter.height / 2))).toBeLessThan(2);
 });
 
-test('on a phone, New poll shrinks to a round button while scrolled down', async ({ page, viewport }) => {
-  test.skip(viewport.width >= 700, 'phones only');
+test('New poll stays in the bar and never lies over a poll, also in a wide font', async ({ page, viewport }) => {
   await seed(page, samples());
   await page.goto('/');
-  const button = newPoll(page);
-  const full = await button.boundingBox();
-  expect(full.width).toBeGreaterThan(100);
-  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
-  await expect.poll(async () => (await button.boundingBox()).width).toBe(56);
-  const small = await button.boundingBox();
-  expect(small.height).toBe(56);
-  expect([small.x + small.width, small.y]).toEqual([full.x + full.width, full.y]);
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await expect.poll(async () => (await button.boundingBox()).width).toBeGreaterThan(100);
+  await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important }' });
+  for (const width of viewport.width < 700 ? [320, 390, 430] : [768, 1440]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+    const [bar, button, brand] = await Promise.all([page.locator('header.top'), newPoll(page), page.locator('.brand')].map((l) => l.boundingBox()));
+    expect(button.y, `${width}px`).toBeGreaterThanOrEqual(bar.y);
+    expect(button.y + button.height, `${width}px`).toBeLessThanOrEqual(bar.y + bar.height);
+    expect(button.x, `${width}px`).toBeGreaterThanOrEqual(brand.x + brand.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}px sideways`).toBeLessThanOrEqual(0);
+  }
 });
 
 test('a selection that ends outside the sheet does not close it, a press outside does', async ({ page }) => {
