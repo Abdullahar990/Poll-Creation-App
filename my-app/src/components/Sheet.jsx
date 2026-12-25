@@ -37,7 +37,7 @@ export default function Sheet({ title, onClose, children }) {
         outside.current = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
       }}
       onClick={(e) => { if (outside.current && e.target === e.currentTarget) close(); }}>
-      <div className="sheet-body">
+      <div className="sheet-scroll">
         <div className="sheet-head">
           <h2 id={titleId} tabIndex={-1}>{title}</h2>
           <button type="button" className="icon-btn" aria-label="Close" onClick={close}><X className="icon" aria-hidden="true" /></button>

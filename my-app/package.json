@@ -27,6 +27,12 @@
     "extends": [
       "react-app",
       "react-app/jest"
+    ],
+    "overrides": [
+      {
+        "files": ["src/kit/glass.js"],
+        "rules": { "no-restricted-globals": "off" }
+      }
     ]
   },
   "browserslist": {

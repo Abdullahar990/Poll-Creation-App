@@ -8,3 +8,6 @@ import '@testing-library/jest-dom';
 HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
 HTMLDialogElement.prototype.close = function close() { this.open = false; };
 window.matchMedia = (query) => ({ matches: query.includes('reduce') && query.includes('motion'), addEventListener() {}, removeEventListener() {} });
+
+// jsdom has no ResizeObserver; the glass kit watches the demo notice with one.
+global.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };

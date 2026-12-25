@@ -1,4 +1,4 @@
-import { expectGlassContrast, expectSheetKeyboard, withoutBackdropFilter } from '../checks.mjs';
+import { expectBlur, expectGlassContrast, expectScrollbars, expectSheetKeyboard, withoutBackdropFilter } from '../checks.mjs';
 import { expect, hero, newPoll, samples, seed, sheet, test } from './fixtures.mjs';
 
 for (const colorScheme of ['light', 'dark']) {
@@ -85,4 +85,40 @@ test('no backdrop-filter: solid bar', async ({ page }) => {
   await withoutBackdropFilter(page);
   await use(page);
   expect(await solid(page)).toBe(true);
+});
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`${colorScheme}: the glass still blurs when the lens cannot draw`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await seed(page, samples());
+    await page.goto('/');
+    await expectBlur(page, 'header.top');
+    await expectBlur(page, '.segmented.glass');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expectBlur(page, '.menu');
+    await page.keyboard.press('Escape');
+    await newPoll(page).click();
+    await expectBlur(page, 'dialog.sheet');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: /^Closed/ }).click();
+    await page.locator('.row-poll').first().click();
+    await expectBlur(page, 'dialog.sheet');
+  });
+}
+
+test('no raw scrollbars on the page or in the sheets, and views do not shift sideways', async ({ page }) => {
+  await seed(page, samples());
+  await page.goto('/');
+  await expectScrollbars(page);
+  // Short and long views keep the same room for the scrollbar, so nothing jumps.
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter)).toBe('stable');
+  for (const [width, height] of [[390, 844], [320, 640]]) {
+    await page.setViewportSize({ width, height });
+    await newPoll(page).click();
+    await expectScrollbars(page);
+    await page.keyboard.press('Escape');
+  }
+  await page.getByRole('button', { name: /^Closed/ }).click();
+  await page.locator('.row-poll').first().click();
+  await expectScrollbars(page);
 });
